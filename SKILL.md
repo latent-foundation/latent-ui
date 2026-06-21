@@ -7,16 +7,23 @@ auto-attach: ["**/src/**/*.rs", "**/Cargo.toml", "**/index.html"]
 
 # latent-ui — skill context
 
-The production Leptos component layer for the `latent.` ecosystem. CSS and brand atoms live in `latent-design`; this crate provides Rust behavior that pairs with those styles.
+The production Leptos component layer for the `latent.` ecosystem. CSS and brand atoms
+live in `latent-design`; this crate provides Rust behavior that pairs with those styles.
+
+**Ecosystem canon** (architecture, conventions, bootstrap guide) lives in
+`latent-design/docs/` and is vendored into every app at `vendor/latent-design/docs/`.
+Read those files for shared context; this skill covers only what is specific to this crate.
+
+---
 
 ## What's exported
 
 ### `latent_ui::theme`
 
 ```rust
-pub fn initial_theme() -> bool          // reads <html data-theme> — true = dark
-pub fn setup_theme_effect(is: RwSignal<bool>)  // syncs DOM + localStorage on change
-pub const STORAGE_KEY: &str             // "latent-theme"
+pub fn initial_theme() -> bool                        // reads <html data-theme> — true = dark
+pub fn setup_theme_effect(is_dark: RwSignal<bool>)    // syncs DOM + localStorage on change
+pub const STORAGE_KEY: &str                           // "latent-theme"
 ```
 
 ### `latent_ui::ThemeToggle`
@@ -25,7 +32,9 @@ pub const STORAGE_KEY: &str             // "latent-theme"
 #[component]
 pub fn ThemeToggle() -> impl IntoView
 ```
-Reads `RwSignal<bool>` from Leptos context (panics with a clear message if missing). Renders ☾/☀. Styled by `.theme-toggle` in `components.css`.
+
+Reads `RwSignal<bool>` from Leptos context (panics with a clear message if missing).
+Renders ☾/☀. Styled by `.theme-toggle` in `components.css`.
 
 ### `latent_ui::Tag`
 
@@ -33,33 +42,39 @@ Reads `RwSignal<bool>` from Leptos context (panics with a clear message if missi
 #[component]
 pub fn Tag(#[prop(into)] label: String) -> impl IntoView
 ```
+
 Pill-style uppercase label. Styled by `.tag` in `components.css`.
 
-## Leptos version and patterns
+---
 
-Uses Leptos **0.8.x**. Key patterns:
-- Signals: `RwSignal::new(val)`, `.get()`, `.update(|v| *v = …)`, `.write()` for `DerefMut`
-- Context: `provide_context(signal)` in parent, `use_context::<T>()` in descendants
-- Components: `#[component]` + `#[allow(non_snake_case)]`, return `impl IntoView`
+## Leptos 0.8 patterns
+
+- Signals: `RwSignal::new(val)` · `.get()` · `.update(|v| *v = …)` · `.write()` for `DerefMut`
+- Context: `provide_context(signal)` in parent · `use_context::<T>().expect("…")` in descendants
+- Components: `#[component]` + return `impl IntoView`
 - Effects: `Effect::new(move |_| { … })`
 
-## App bootstrap pattern
+---
 
-Every latent. app's root must:
+## App bootstrap — every latent. app root must do this
 
 ```rust
 use latent_ui::theme::{initial_theme, setup_theme_effect};
 
-let is_dark = RwSignal::new(initial_theme());
-provide_context(is_dark);
-setup_theme_effect(is_dark);
+let is_dark = RwSignal::new(initial_theme());   // reads <html data-theme> from anti-FOUC script
+provide_context(is_dark);                        // shared across the whole tree
+setup_theme_effect(is_dark);                     // keeps DOM + localStorage in sync
 ```
 
-The `is_dark: RwSignal<bool>` context is the single source of truth — `ThemeToggle` and any component that switches assets on theme reads it from context, not from props.
+`is_dark: RwSignal<bool>` is the single source of truth. `ThemeToggle` and any component
+that switches assets on theme reads it from context — never from props.
+
+---
 
 ## CSS loading (Trunk + submodule)
 
-CSS is **not** embedded in the crate. Each app vendors `latent-design` as a git submodule at `vendor/latent-design` and loads it via Trunk:
+CSS is **not** embedded in the crate. Each app vendors `latent-design` as a git submodule
+and loads it via Trunk. Cascade order is mandatory:
 
 ```html
 <link data-trunk rel="css"      href="vendor/latent-design/tokens.css" />
@@ -69,7 +84,7 @@ CSS is **not** embedded in the crate. Each app vendors `latent-design` as a git 
 <link data-trunk rel="copy-dir" href="vendor/latent-design/assets" />
 ```
 
-The cascade order is mandatory — `tokens.css` defines the custom properties that `components.css` and `app.css` use.
+---
 
 ## Anti-FOUC script
 
@@ -85,11 +100,13 @@ Must appear in `index.html` `<head>` **before** any CSS:
 </script>
 ```
 
-This sets `data-theme` before the WASM bundle boots. Without it there's a flash of the wrong theme on load.
+Sets `data-theme` before WASM boots. Without it there's a flash of the wrong theme.
 
-## Asset paths
+---
 
-When a component needs to switch assets on theme, the convention is:
+## Theme-reactive asset paths
+
+When a component needs to switch SVG assets on theme:
 
 ```rust
 let mark_src = move || if is_dark.get() {
@@ -99,27 +116,28 @@ let mark_src = move || if is_dark.get() {
 };
 ```
 
-Assets are copied by Trunk from `vendor/latent-design/assets/` to `dist/assets/` — the path prefix `/assets/` always works at runtime.
+Assets are copied by Trunk from `vendor/latent-design/assets/` to `dist/assets/` —
+the `/assets/` path prefix always works at runtime.
+
+---
 
 ## Cargo dependency forms
 
 ```toml
-# Local dev (siblings on disk):
-latent-ui = { path = "../latent-ui" }
-
-# Production:
+# Production — pinned git tag:
 latent-ui = { git = "https://github.com/latent-foundation/latent-ui", tag = "v0.1.0" }
 
-# Patch override (develop against local copy without editing the git dep line):
+# Local dev override (do not commit):
 [patch."https://github.com/latent-foundation/latent-ui"]
 latent-ui = { path = "../latent-ui" }
 ```
 
+---
+
 ## Components graduating from apps into this crate
 
-These are currently in `latent.foundation` but will move here when a second app needs them:
-- `SiteHeader` — nav items will be `Vec<NavItem>` props; `ThemeToggle` is already here
-- `SiteFooter` — copyright + links as props
-- `ProjectRow` — takes primitive props (not the app's `Project` type)
+Wait until a second consumer reveals the real API shape — don't move prematurely:
 
-Don't move them prematurely — wait until a second consumer reveals the real API shape.
+- `SiteHeader` — nav items as `Vec<NavItem>` props; `ThemeToggle` already here
+- `SiteFooter` — copyright + links as props
+- `ProjectRow` — primitive props (not the app's `Project` type)
