@@ -14,10 +14,18 @@
 //! Leptos context and every component here picks it up.
 //!
 //! ## Components
-//! [`ThemeToggle`] renders the dark/light switch; [`Tag`] renders a pill label.
-//! Both rely on the `.theme-toggle` / `.tag` rules in `components.css`.
+//! [`ThemeToggle`] renders the dark/light switch, [`Tag`] a pill label, and
+//! [`Icon`] any glyph from the ecosystem's Lucide set. Each relies on the
+//! matching `.theme-toggle` / `.tag` / `.icon` rules in `components.css`.
+//!
+//! ## Platform
+//! [`platform::is_mac`] answers "is the host macOS?" for the few places chrome
+//! or copy must follow the OS. It exists because `cfg!(target_os = …)` is
+//! always wrong in a WASM frontend — it describes the build target, not the
+//! machine.
 
 pub mod components;
+pub mod platform;
 pub mod theme;
 
-pub use components::{Tag, ThemeToggle};
+pub use components::{Icon, Tag, ThemeToggle};

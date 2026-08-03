@@ -1,6 +1,6 @@
 ---
 name: latent-ui
-description: Context for the latent-ui Leptos crate — the shared Rust/WASM component library for latent. projects (latent.foundation, ido, logos). Provides theme machinery, ThemeToggle, Tag, and the architecture for consuming latent-design CSS via Trunk submodule. Use when building or modifying any latent. Leptos app.
+description: Context for the latent-ui Leptos crate — the shared Rust/WASM component library for latent. projects (latent.foundation, ido, logos). Provides theme machinery, ThemeToggle, Tag, Icon (the ecosystem's only icon source), platform detection, and the architecture for consuming latent-design CSS via Trunk submodule. Use when building or modifying any latent. Leptos app.
 user-invocable: false
 auto-attach: ["**/src/**/*.rs", "**/Cargo.toml", "**/index.html"]
 ---
@@ -44,6 +44,27 @@ pub fn Tag(#[prop(into)] label: String) -> impl IntoView
 ```
 
 Pill-style uppercase label. Styled by `.tag` in `components.css`.
+
+### `latent_ui::Icon`
+
+```rust
+#[component]
+pub fn Icon(name: &'static str, #[prop(default = 15)] size: i32) -> impl IntoView
+```
+
+Inline Lucide glyph, 1.6px stroke, `currentColor`. The **only** icon source in the
+ecosystem — never emoji, never a CDN binding (it can't re-bind across reactive
+re-renders). Unknown names render empty, not a panic. Styled by `.icon`; add glyphs
+to the table in `src/components/icon.rs` under canonical Lucide names.
+
+### `latent_ui::platform`
+
+```rust
+pub fn is_mac() -> bool    // user-agent sniff, cached
+```
+
+Use this, never `cfg!(target_os = …)` — the frontend is `wasm32`, so the cfg
+describes the build target rather than the host, silently.
 
 ---
 

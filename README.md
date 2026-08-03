@@ -67,6 +67,44 @@ view! {
 
 Styled by `.tag` in `components.css`. Takes any `Into<String>`.
 
+### `latent_ui::Icon`
+
+Any glyph from the ecosystem's Lucide set, inlined as SVG.
+
+```rust
+use latent_ui::Icon;
+
+view! {
+    <Icon name="search" />              // 15px default
+    <Icon name="chevron-right" size=18 />
+}
+```
+
+The brand admits **one** icon family — Lucide, 1.6px stroke, `currentColor`, never
+emoji. Glyphs are inlined rather than bound via Lucide's CDN runtime, which can't
+re-bind across reactive re-renders (a Leptos app re-renders constantly, so a
+CDN-bound icon vanishes on the second render). An unknown `name` renders an empty
+SVG rather than panicking.
+
+To add a glyph, paste the inner markup of the 24×24 Lucide SVG into the table in
+`src/components/icon.rs` under its canonical Lucide name. Styled by `.icon` in
+`components.css`; scope app-specific tweaks through an ancestor
+(`.my-button .icon { … }`).
+
+### `latent_ui::platform`
+
+```rust
+use latent_ui::platform::is_mac;
+
+let controls_on_left = is_mac();
+```
+
+`cfg!(target_os = …)` is **always wrong** in a latent. frontend — every app compiles
+to `wasm32`, so it describes the build target, not the host machine, and it does so
+without a compile error. `is_mac()` sniffs the webview user agent for `Macintosh`
+instead, synchronously (an async round trip would paint the wrong chrome first) and
+cached after the first call.
+
 ---
 
 ## Adding to a project
@@ -162,3 +200,8 @@ second consumer reveals the real API shape. Don't move them prematurely.
 - `SiteHeader(nav: Vec<NavItem>)` — sticky header with logo mark, nav links, `ThemeToggle`
 - `SiteFooter(copyright: String, links: Vec<(label, href)>)` — footer shell
 - `ProjectRow(mark, name, status, description, tags, year, href)` — project archive row
+
+`TitleBar` (borderless-window chrome with per-OS controls, in ido) is the strongest
+remaining candidate but **does not belong here**: its buttons call Tauri commands, and
+this crate is frontend-only with no backend contract to hold them. It graduates into a
+`latent-tauri` crate when a second Tauri app exists — not before.

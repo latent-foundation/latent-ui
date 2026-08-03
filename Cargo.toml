@@ -1,6 +1,6 @@
 [package]
 name = "latent-ui"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 description = "Shared Leptos UI components and theme machinery for latent. projects"
 license = "MIT OR Apache-2.0"
@@ -8,4 +8,12 @@ repository = "https://github.com/latent-foundation/latent-ui"
 
 [dependencies]
 leptos = { version = "0.8.19" }
-web-sys = { version = "0.3", features = ["Window", "Document", "Element", "Storage"] }
+# Navigator: `platform::is_mac` reads the webview user agent (WASM can't use
+# `cfg!(target_os)` — it describes the build target, not the host machine).
+web-sys = { version = "0.3", features = [
+    "Window",
+    "Document",
+    "Element",
+    "Storage",
+    "Navigator",
+] }
