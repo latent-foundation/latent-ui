@@ -10,9 +10,10 @@ auto-attach: ["**/src/**/*.rs", "**/Cargo.toml", "**/index.html"]
 The production Leptos component layer for the `latent.` ecosystem. CSS and brand atoms
 live in `latent-design`; this crate provides Rust behavior that pairs with those styles.
 
-**Ecosystem canon** (architecture, conventions, bootstrap guide) lives in
-`latent-design/docs/` and is vendored into every app at `vendor/latent-design/docs/`.
-Read those files for shared context; this skill covers only what is specific to this crate.
+**Ecosystem canon** (architecture, conventions, bootstrap guide) lives in the
+**latent well** — the single authoritative home for latent. docs (`ecosystem`,
+`conventions`, `bootstrap-new-app` wiki pages). Read the well for shared context; this
+skill covers only what is specific to this crate.
 
 ---
 
@@ -146,7 +147,7 @@ the `/assets/` path prefix always works at runtime.
 
 ```toml
 # Production — pinned git tag:
-latent-ui = { git = "https://github.com/latent-foundation/latent-ui", tag = "v0.1.0" }
+latent-ui = { git = "https://github.com/latent-foundation/latent-ui", tag = "v0.2.0" }
 
 # Local dev override (do not commit):
 [patch."https://github.com/latent-foundation/latent-ui"]

@@ -9,8 +9,9 @@ toggle button, reusable components. Styling comes separately via the `latent-des
 git submodule and Trunk.
 
 For ecosystem architecture (3-layer model, CSS cascade, anti-FOUC, dependency pinning)
-see [`latent-design/docs/ecosystem.md`](https://github.com/latent-foundation/latent-design/blob/main/docs/ecosystem.md).
-For engineering conventions see [`latent-design/docs/conventions.md`](https://github.com/latent-foundation/latent-design/blob/main/docs/conventions.md).
+see the `ecosystem` page in the **latent well** — the single authoritative home for
+latent. docs. For engineering conventions see the well's `conventions` page. (The former
+`latent-design/docs/` paths hold pointer stubs.)
 
 ---
 
@@ -109,14 +110,14 @@ cached after the first call.
 
 ## Adding to a project
 
-See the full step-by-step in [`latent-design/docs/bootstrap-new-app.md`](https://github.com/latent-foundation/latent-design/blob/main/docs/bootstrap-new-app.md).
+See the full step-by-step in the latent well's `bootstrap-new-app` page.
 Quick reference:
 
 ### 1. Cargo dependency
 
 ```toml
 # Production — pinned git tag:
-latent-ui = { git = "https://github.com/latent-foundation/latent-ui", tag = "v0.1.0" }
+latent-ui = { git = "https://github.com/latent-foundation/latent-ui", tag = "v0.2.0" }
 ```
 
 For local development against a sibling checkout, add (do **not** commit):
